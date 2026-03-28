@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVD TRADING TERMINAL</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- ═══════════ HEADER BAR ═══════════ -->
+    <header class="header">
+        <div class="header-left">
+            <span class="logo">◆ CVD</span>
+            <span class="logo-sub">POLYMARKET × HYPERLIQUID</span>
+            <span class="version">v1.0.0</span>
+        </div>
+        <div class="header-center">
+            <div class="mode-toggle" id="modeToggle">
+                <span class="mode-label" id="modeLabel">PAPER</span>
+                <div class="toggle-track" id="toggleTrack">
+                    <div class="toggle-thumb" id="toggleThumb"></div>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span class="status-text" id="statusText">CONNECTING...</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <span class="clock" id="clock">00:00:00</span>
+            <button class="btn btn-danger btn-sm" id="btnStopBot" title="Stop Bot">■ STOP</button>
+            <button class="btn btn-success btn-sm" id="btnStartBot" title="Start Bot" style="display:none">▶ START</button>
+        </div>
+    </header>
+
+    <!-- ═══════════ MAIN GRID ═══════════ -->
+    <main class="dashboard">
+
+        <!-- ─── ROW 1: Top Metrics Bar ─── -->
+        <div class="metrics-bar">
+            <div class="metric">
+                <span class="metric-label">BTC PRICE</span>
+                <span class="metric-value" id="btcPrice">$0.00</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">CVD</span>
+                <span class="metric-value" id="cvdValue">0.00</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">VOL IMBALANCE</span>
+                <span class="metric-value" id="volImbalance">0.00%</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">BALANCE</span>
+                <span class="metric-value" id="balance">$80.00</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">DAILY P&L</span>
+                <span class="metric-value" id="dailyPnl">$0.00</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">WIN RATE</span>
+                <span class="metric-value" id="winRate">0.0%</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">CYCLE</span>
+                <span class="metric-value" id="cycleCount">#0</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">PHASE</span>
+                <span class="metric-value phase-badge" id="phase">IDLE</span>
+            </div>
+        </div>
+
+        <!-- ─── ROW 2: Main Panels ─── -->
+        <div class="grid-row">
+
+            <!-- Panel: CVD & Price Data -->
+            <div class="panel panel-wide">
+                <div class="panel-header">
+                    <span class="panel-icon">📊</span>
+                    <span class="panel-title">CVD & MARKET DATA</span>
+                    <span class="panel-badge live">LIVE</span>
+                </div>
+                <div class="panel-body">
+                    <div class="data-grid">
+                        <div class="data-row">
+                            <span class="data-label">Price</span>
+                            <span class="data-value" id="mdPrice">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Price Δ</span>
+                            <span class="data-value" id="mdPriceChange">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">CVD</span>
+                            <span class="data-value" id="mdCvd">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">CVD Δ</span>
+                            <span class="data-value" id="mdCvdChange">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Buy Vol (1m)</span>
+                            <span class="data-value green" id="mdBuyVol">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Sell Vol (1m)</span>
+                            <span class="data-value red" id="mdSellVol">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Vol Imbalance</span>
+                            <span class="data-value" id="mdVolImb">—</span>
+                        </div>
+                    </div>
+                    <div class="data-grid">
+                        <div class="data-row header-row">
+                            <span class="data-label">── ORDER BOOK ──</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Best Bid</span>
+                            <span class="data-value green" id="mdBid">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Best Ask</span>
+                            <span class="data-value red" id="mdAsk">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Bid Size</span>
+                            <span class="data-value" id="mdBidSize">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Ask Size</span>
+                            <span class="data-value" id="mdAskSize">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">OB Imbalance</span>
+                            <span class="data-value" id="mdObImb">—</span>
+                        </div>
+                        <div class="data-row header-row">
+                            <span class="data-label">── LIQUIDATIONS ──</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Long Liqs</span>
+                            <span class="data-value red" id="mdLongLiq">—</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Short Liqs</span>
+                            <span class="data-value green" id="mdShortLiq">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel: Signal Analysis -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-icon">⚡</span>
+                    <span class="panel-title">SIGNAL ENGINE</span>
+                    <span class="panel-badge" id="signalBadge">WAITING</span>
+                </div>
+                <div class="panel-body">
+                    <div class="signal-display">
+                        <div class="signal-direction" id="signalDirection">—</div>
+                        <div class="signal-confidence" id="signalConfidence">—</div>
+                        <div class="signal-meta" id="signalMeta"></div>
+                    </div>
+                    <div class="signal-reasons" id="signalReasons">
+                        <div class="reason-item dim">Awaiting analysis...</div>
+                    </div>
+                    <div class="cycle-timer">
+                        <div class="timer-bar">
+                            <div class="timer-fill" id="timerFill"></div>
+                        </div>
+                        <span class="timer-text" id="timerText">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel: Account Stats -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-icon">💰</span>
+                    <span class="panel-title">ACCOUNT</span>
+                    <span class="panel-badge" id="accountMode">PAPER</span>
+                </div>
+                <div class="panel-body">
+                    <div class="account-balance" id="accountBalance">$80.00</div>
+                    <div class="account-pnl" id="accountPnl">+$0.00</div>
+                    <div class="data-grid compact">
+                        <div class="data-row">
+                            <span class="data-label">Total Trades</span>
+                            <span class="data-value" id="statTotalTrades">0</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Wins / Losses</span>
+                            <span class="data-value" id="statWinLoss">0 / 0</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Win Rate</span>
+                            <span class="data-value" id="statWinRate">0.0%</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Avg P&L</span>
+                            <span class="data-value" id="statAvgPnl">$0.00</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Peak Balance</span>
+                            <span class="data-value" id="statPeak">$80.00</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Max Drawdown</span>
+                            <span class="data-value red" id="statDrawdown">$0.00</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Win Streak</span>
+                            <span class="data-value green" id="statWinStreak">0</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Best Trade</span>
+                            <span class="data-value green" id="statBest">$0.00</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Worst Trade</span>
+                            <span class="data-value red" id="statWorst">$0.00</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Daily Trades</span>
+                            <span class="data-value" id="statDailyTrades">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── ROW 3: Positions + Config + Event Log ─── -->
+        <div class="grid-row">
+
+            <!-- Panel: Open Positions -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-icon">📋</span>
+                    <span class="panel-title">OPEN POSITIONS</span>
+                    <span class="panel-count" id="openCount">0</span>
+                </div>
+                <div class="panel-body">
+                    <div class="positions-table" id="openPositions">
+                        <div class="empty-state">No open positions</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel: Configuration -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-icon">⚙</span>
+                    <span class="panel-title">CONFIGURATION</span>
+                </div>
+                <div class="panel-body">
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label class="config-label">Bet Size ($)</label>
+                            <input type="number" class="config-input" id="cfgBetSize" value="50" min="1" step="5">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">Max Daily Loss (%)</label>
+                            <input type="number" class="config-input" id="cfgMaxLoss" value="3" min="0.5" max="20" step="0.5">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">Max Concurrent Bets</label>
+                            <input type="number" class="config-input" id="cfgMaxBets" value="2" min="1" max="5" step="1">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">Vol Imbalance Thresh</label>
+                            <input type="number" class="config-input" id="cfgVolThresh" value="0.4" min="0.1" max="1" step="0.05">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">Liq Cascade Thresh ($)</label>
+                            <input type="number" class="config-input" id="cfgLiqThresh" value="50000" min="10000" step="10000">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">Analysis Window (s)</label>
+                            <input type="number" class="config-input" id="cfgAnalysis" value="20" min="5" max="60" step="5">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">Payout Rate (×)</label>
+                            <input type="number" class="config-input" id="cfgPayoutRate" value="1.85" min="1.1" max="3" step="0.05">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">HIGH Multiplier</label>
+                            <input type="number" class="config-input" id="cfgMultHigh" value="1.0" min="0.1" max="2" step="0.1">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">MEDIUM Multiplier</label>
+                            <input type="number" class="config-input" id="cfgMultMed" value="0.6" min="0.1" max="2" step="0.1">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">LOW Multiplier</label>
+                            <input type="number" class="config-input" id="cfgMultLow" value="0.3" min="0.1" max="2" step="0.1">
+                        </div>
+                    </div>
+                    <div class="config-actions">
+                        <button class="btn btn-primary" id="btnApplyConfig">APPLY CONFIG</button>
+                        <button class="btn btn-warning" id="btnResetDaily">RESET DAILY</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel: Recent Trades -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-icon">📜</span>
+                    <span class="panel-title">TRADE HISTORY</span>
+                </div>
+                <div class="panel-body scrollable">
+                    <div class="trades-list" id="tradeHistory">
+                        <div class="empty-state">No trades yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── ROW 4: Confidence Payouts + Confidence Stats ─── -->
+        <div class="grid-row">
+            <!-- Panel: Confidence Payouts -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-icon">💎</span>
+                    <span class="panel-title">CONFIDENCE PAYOUTS</span>
+                </div>
+                <div class="panel-body">
+                    <div class="confidence-cards" id="confidencePayouts">
+                        <div class="conf-card conf-high">
+                            <div class="conf-card-header">HIGH</div>
+                            <div class="conf-card-row"><span>Bet Size</span><span id="cpHighBet">—</span></div>
+                            <div class="conf-card-row"><span>Payout</span><span id="cpHighPayout">—</span></div>
+                            <div class="conf-card-row"><span>Profit</span><span class="green" id="cpHighProfit">—</span></div>
+                        </div>
+                        <div class="conf-card conf-medium">
+                            <div class="conf-card-header">MEDIUM</div>
+                            <div class="conf-card-row"><span>Bet Size</span><span id="cpMedBet">—</span></div>
+                            <div class="conf-card-row"><span>Payout</span><span id="cpMedPayout">—</span></div>
+                            <div class="conf-card-row"><span>Profit</span><span class="green" id="cpMedProfit">—</span></div>
+                        </div>
+                        <div class="conf-card conf-low">
+                            <div class="conf-card-header">LOW</div>
+                            <div class="conf-card-row"><span>Bet Size</span><span id="cpLowBet">—</span></div>
+                            <div class="conf-card-row"><span>Payout</span><span id="cpLowPayout">—</span></div>
+                            <div class="conf-card-row"><span>Profit</span><span class="green" id="cpLowProfit">—</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel: Confidence Stats -->
+            <div class="panel panel-wide">
+                <div class="panel-header">
+                    <span class="panel-icon">📈</span>
+                    <span class="panel-title">CONFIDENCE PERFORMANCE</span>
+                </div>
+                <div class="panel-body">
+                    <div class="confidence-stats-grid" id="confidenceStats">
+                        <div class="conf-stat-col">
+                            <div class="conf-stat-header">HIGH</div>
+                            <div class="conf-stat-row"><span>Trades</span><span id="csHighTrades">0</span></div>
+                            <div class="conf-stat-row"><span>Wins</span><span class="green" id="csHighWins">0</span></div>
+                            <div class="conf-stat-row"><span>Win Rate</span><span id="csHighWinRate">0.0%</span></div>
+                            <div class="conf-stat-row"><span>P&L</span><span id="csHighPnl">$0.00</span></div>
+                        </div>
+                        <div class="conf-stat-col">
+                            <div class="conf-stat-header">MEDIUM</div>
+                            <div class="conf-stat-row"><span>Trades</span><span id="csMedTrades">0</span></div>
+                            <div class="conf-stat-row"><span>Wins</span><span class="green" id="csMedWins">0</span></div>
+                            <div class="conf-stat-row"><span>Win Rate</span><span id="csMedWinRate">0.0%</span></div>
+                            <div class="conf-stat-row"><span>P&L</span><span id="csMedPnl">$0.00</span></div>
+                        </div>
+                        <div class="conf-stat-col">
+                            <div class="conf-stat-header">LOW</div>
+                            <div class="conf-stat-row"><span>Trades</span><span id="csLowTrades">0</span></div>
+                            <div class="conf-stat-row"><span>Wins</span><span class="green" id="csLowWins">0</span></div>
+                            <div class="conf-stat-row"><span>Win Rate</span><span id="csLowWinRate">0.0%</span></div>
+                            <div class="conf-stat-row"><span>P&L</span><span id="csLowPnl">$0.00</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── ROW 5: Event Log ─── -->
+        <div class="grid-row full-width">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-icon">▸</span>
+                    <span class="panel-title">EVENT LOG</span>
+                    <button class="btn btn-ghost btn-xs" id="btnClearLog">CLEAR</button>
+                </div>
+                <div class="panel-body log-body">
+                    <div class="event-log" id="eventLog">
+                        <div class="log-line dim">[SYSTEM] Connecting to CVD Trading Bot...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── ROW 5: Signal History ─── -->
+        <div class="grid-row full-width">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-icon">📡</span>
+                    <span class="panel-title">SIGNAL HISTORY</span>
+                </div>
+                <div class="panel-body scrollable-h">
+                    <table class="data-table" id="signalHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>TIME</th>
+                                <th>DIR</th>
+                                <th>CONF</th>
+                                <th>PRICE</th>
+                                <th>PRICE Δ%</th>
+                                <th>CVD Δ</th>
+                                <th>VOL IMB</th>
+                                <th>OB IMB</th>
+                                <th>LIQS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="signalHistoryBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
